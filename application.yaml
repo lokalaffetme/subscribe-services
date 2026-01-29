@@ -1,0 +1,46 @@
+db:
+  host: localhost
+  port: 5432
+  user: postgres
+  password: postgres
+  dbname: subscribe
+  max_open_conns: 25
+  max_idle_conns: 25
+  conn_max_lifetime_minutes: 5
+  conn_max_idle_minutes: 1
+
+http:
+  port: 8080
+
+kafka:
+  brokers:
+    - localhost:9092
+  topics:
+    new_user: NewUser
+    block_user: BlockUser
+    unblock_user: UnBlockUser
+    deleted_user: DeletedUser
+    end_kitchen_owner_subscription: EndKitchenOwnerSubscription
+    ending_kitchen_owner_subscription: EndingKitchenOwnerSubscription
+    new_kitchen_owner_subscription: NewKitchenOwnerSubscription
+    audit: AUDIT
+
+services:
+  users_service:
+    url: users-service:50051
+    token: TOP
+  billing_service:
+    url: http://billing-service:3000
+    token: LOCAL
+
+workers:
+  send_events_interval_seconds: 30
+  send_events_batch_limit: 100
+  cleanup_old_events_days: 30
+  subscribe_expiration_interval_hours: 1
+  days_before_alert_subscription: 5
+
+tokens:
+  users_service: bee695d24254
+  billing_service: 2e67
+  internal_api: 5d9ac256

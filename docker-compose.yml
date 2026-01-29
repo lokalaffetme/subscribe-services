@@ -1,0 +1,56 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:17
+    container_name: subscribe-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: arsuxa0505
+      POSTGRES_DB: subscribe_db
+    ports:
+      - "5432:5432"
+    volumes:
+
+      - ./pkg/migrations/001_init_tables.up.sql:/docker-entrypoint-initdb.d/001_init_tables.sql:ro
+
+  kafka:
+    image: bitnami/kafka:3.7
+    container_name: subscribe-kafka
+    environment:
+      KAFKA_CFG_NODE_ID: 0
+      KAFKA_CFG_PROCESS_ROLES: controller,broker
+      KAFKA_CFG_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 0@kafka:9093
+      KAFKA_CFG_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      ALLOW_PLAINTEXT_LISTENER: "yes"
+    ports:
+      - "9092:9092"
+
+  app:
+    build: .
+    container_name: subscribe-service
+    depends_on:
+      - db
+      - kafka
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: arsuxa0505
+      DB_DBNAME: subscribe_db
+
+      KAFKA_BROKERS: kafka:9092
+
+      TOKENS_USERS_SERVICE: bee695d24254
+      TOKENS_BILLING_SERVICE: 2e67
+      TOKENS_INTERNAL_API: 5d9ac256
+
+      SERVICES_USERS_SERVICE_URL: users-service:50051
+      SERVICES_BILLING_SERVICE_URL: http://billing-service:3000
+
+    ports:
+      - "8080:8080"
+
